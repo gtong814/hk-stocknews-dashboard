@@ -22,7 +22,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install yfinance
+        run: pip install yfinance requests akshare
 
       - name: Fetch HK stock data
         run: python scripts/fetch_hk_stocks.py

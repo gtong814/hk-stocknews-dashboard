@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港股監察 Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <!-- 頂部標題與狀態燈 -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight">🇭🇰 港股市場監察 Dashboard</h1>
+        <p id="updated-at" class="text-sm text-slate-400 mt-1">數據載入中...</p>
+      </div>
+      <div id="status-badge" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-slate-800">
+        <span id="status-dot" class="w-3 h-3 rounded-full bg-slate-400"></span>
+        <span id="status-text">計算中</span>
+      </div>
+    </header>
+
+    <!-- 三大指數卡片 -->
+    <section>
+      <h2 class="text-lg font-semibold text-slate-300 mb-3">核心指數（滑鼠移至卡片查看說明）</h2>
+      <div id="indices-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 恒指近 10 日走勢圖 -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-slate-300 mb-4">恒生指數近 10 個交易日收市走勢</h2>
+      <div class="h-64">
+        <canvas id="hsiChart"></canvas>
+      </div>
+    </section>
+
+    <!-- 熱門港股列表 -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+      <h2 class="text-lg font-semibold text-slate-300 mb-4">重點藍籌監察</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-sm">
+              <th class="py-2">代號</th>
+              <th class="py-2">名稱</th>
+              <th class="py-2 text-right">現價 (HKD)</th>
+              <th class="py-2 text-right">升跌</th>
+              <th class="py-2 text-right">20 天線 (MA20)</th>
+              <th class="py-2 text-center">趨勢</th>
+            </tr>
+          </thead>
+          <tbody id="stocks-table" class="divide-y divide-slate-800 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="text-xs text-slate-500 text-center pt-4">
+      數據來源：Yahoo Finance（延遲報價）｜純屬技術示範，不構成任何投資建議。
+    </footer>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      try {
+        // 加時間戳避免瀏覽器快取舊檔案
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        const data = await res.json();
+
+        document.getElementById("updated-at").textContent = `最後更新：${data.updated_at}`;
+
+        // 市場燈號（港股習慣：升綠跌紅）
+        const dot = document.getElementById("status-dot");
+        const text = document.getElementById("status-text");
+        text.textContent = `市場狀態：${data.market_status}`;
+        const colorMap = { green: "bg-emerald-500", red: "bg-rose-500", yellow: "bg-amber-400" };
+        dot.className = `w-3 h-3 rounded-full ${colorMap[data.status_color] || "bg-slate-400"}`;
+
+        // 渲染指數卡片
+        const indicesGrid = document.getElementById("indices-grid");
+        indicesGrid.innerHTML = data.indices.map(idx => {
+          const isUp = idx.change >= 0;
+          const color = isUp ? "text-emerald-400" : "text-rose-400";
+          const sign = isUp ? "+" : "";
+          return `
+            <div title="${idx.desc}" class="bg-slate-900 border border-slate-800 hover:border-slate-600 transition rounded-xl p-5 cursor-help">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-sm text-slate-400">${idx.symbol}</p>
+                  <h3 class="text-lg font-bold">${idx.name}</h3>
+                </div>
+                <span class="text-xs px-2 py-1 rounded ${idx.above_ma20 ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">
+                  ${idx.above_ma20 ? '高於 MA20' : '低於 MA20'}
+                </span>
+              </div>
+              <p class="text-2xl font-mono font-bold mt-3">${idx.price.toLocaleString()}</p>
+              <p class="text-sm font-mono ${color} mt-1">
+                ${sign}${idx.change.toFixed(2)} (${sign}${idx.change_pct.toFixed(2)}%)
+              </p>
+            </div>
+          `;
+        }).join("");
+
+        // 渲染恒指走勢圖
+        const hsi = data.indices.find(i => i.symbol === "^HSI");
+        if (hsi) {
+          new Chart(document.getElementById("hsiChart"), {
+            type: "line",
+            data: {
+              labels: hsi.dates,
+              datasets: [{
+                label: "恒生指數",
+                data: hsi.sparkline,
+                borderColor: "#34d399",
+                backgroundColor: "rgba(52, 211, 153, 0.1)",
+                fill: true,
+                tension: 0.3
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+                y: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } }
+              }
+            }
+          });
+        }
+
+        // 渲染個股表格
+        const tbody = document.getElementById("stocks-table");
+        tbody.innerHTML = data.stocks.map(s => {
+          const isUp = s.change >= 0;
+          const color = isUp ? "text-emerald-400" : "text-rose-400";
+          const sign = isUp ? "+" : "";
+          return `
+            <tr class="hover:bg-slate-800/50">
+              <td class="py-3 font-mono text-slate-300">${s.symbol}</td>
+              <td class="py-3 font-medium">${s.name}</td>
+              <td class="py-3 text-right font-mono font-semibold">${s.price.toFixed(2)}</td>
+              <td class="py-3 text-right font-mono ${color}">${sign}${s.change.toFixed(2)} (${sign}${s.change_pct.toFixed(2)}%)</td>
+              <td class="py-3 text-right font-mono text-slate-400">${s.ma20.toFixed(2)}</td>
+              <td class="py-3 text-center">
+                <span class="px-2 py-0.5 rounded text-xs ${s.above_ma20 ? 'bg-emerald-950 text-emerald-300' : 'bg-rose-950 text-rose-300'}">
+                  ${s.above_ma20 ? '偏強' : '偏弱'}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        document.getElementById("updated-at").textContent = "尚未有數據，請先到 GitHub Actions 手動執行一次 Update HK Stock Data。";
+      }
+    }
+    loadDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+name: Update HK Stock Data
+
+on:
+  schedule:
+    # 香港時間 09:30 - 16:30 對應 UTC 01:30 - 08:30，每 30 分鐘執行一次
+    - cron: '0,30 1-8 * * 1-5'
+  workflow_dispatch: # 允許在 GitHub 介面手動觸發
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install yfinance
+
+      - name: Fetch HK stock data
+        run: python scripts/fetch_hk_stocks.py
+
+      - name: Commit and push data.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto update HK stock data" && git push)

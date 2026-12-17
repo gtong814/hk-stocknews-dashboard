@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17 14:53:25 HKT",
+  "updated_at": "2026-12-17 21:59:09 HKT",
   "hibor": {
     "date": "2026-11-30",
     "overnight": {
@@ -20,14 +20,10 @@
     }
   },
   "southbound": {
-    "latest_date": "2026-12-16",
-    "latest_net": 65.07,
-    "sum_5d": 230.36,
+    "latest_date": "2026-12-17",
+    "latest_net": 22.35,
+    "sum_5d": 329.07,
     "history": [
-      {
-        "date": "12-03",
-        "net_flow": 12.12
-      },
       {
         "date": "12-04",
         "net_flow": 37.81
@@ -63,6 +59,10 @@
       {
         "date": "12-16",
         "net_flow": 65.07
+      },
+      {
+        "date": "12-17",
+        "net_flow": 22.35
       }
     ]
   },
@@ -71,10 +71,10 @@
       "symbol": "0823.HK",
       "name": "領展房產基金",
       "sector": "REITs",
-      "price": 38.82,
-      "change_pct": -0.31,
+      "price": 38.66,
+      "change_pct": -0.72,
       "div_rate": 2.54,
-      "div_yield": 6.54,
+      "div_yield": 6.57,
       "above_ma20": false,
       "pe": null
     },
@@ -82,21 +82,21 @@
       "symbol": "0941.HK",
       "name": "中國移動",
       "sector": "電訊",
-      "price": 77.25,
-      "change_pct": -0.58,
+      "price": 77.35,
+      "change_pct": -0.45,
       "div_rate": 4.73,
       "div_yield": 6.12,
       "above_ma20": false,
-      "pe": 11.4
+      "pe": 11.5
     },
     {
       "symbol": "0883.HK",
       "name": "中國海洋石油",
       "sector": "能源",
-      "price": 21.46,
-      "change_pct": 0.66,
+      "price": 21.36,
+      "change_pct": 0.19,
       "div_rate": 1.3,
-      "div_yield": 6.04,
+      "div_yield": 6.07,
       "above_ma20": true,
       "pe": 6.6
     },
@@ -104,10 +104,10 @@
       "symbol": "1398.HK",
       "name": "工商銀行",
       "sector": "內銀",
-      "price": 7.54,
-      "change_pct": -0.07,
+      "price": 7.53,
+      "change_pct": -0.27,
       "div_rate": 0.32,
-      "div_yield": 4.24,
+      "div_yield": 4.25,
       "above_ma20": false,
       "pe": 6.3
     },
@@ -115,23 +115,23 @@
       "symbol": "0002.HK",
       "name": "中電控股",
       "sector": "公用",
-      "price": 75.8,
-      "change_pct": -1.75,
+      "price": 75.4,
+      "change_pct": -2.27,
       "div_rate": 3.2,
-      "div_yield": 4.22,
+      "div_yield": 4.24,
       "above_ma20": false,
-      "pe": 17.8
+      "pe": 17.7
     },
     {
       "symbol": "0939.HK",
       "name": "建設銀行",
       "sector": "內銀",
-      "price": 9.9,
-      "change_pct": 0.2,
+      "price": 9.89,
+      "change_pct": 0.05,
       "div_rate": 0.4,
-      "div_yield": 4.08,
+      "div_yield": 4.09,
       "above_ma20": false,
-      "pe": 6.6
+      "pe": 6.5
     },
     {
       "symbol": "0005.HK",
